@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X, Eye, EyeOff } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
+import { createClient } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
 
 const ROLES = [
@@ -34,15 +35,33 @@ export default function CreateUserModal({ onClose, onSuccess }) {
 
     setLoading(true)
     try {
-      // Use a SECURITY DEFINER Postgres function to create the auth user
-      // server-side — no service role key needed on the frontend.
-      const { data: userId, error: authError } = await supabase.rpc('admin_create_user', {
-        p_email:    form.email.trim(),
-        p_password: form.password,
+      // Use a temporary non-persistent client so signUp doesn't log Tabeer out
+      const tempClient = createClient(
+        import.meta.env.VITE_SUPABASE_URL,
+        import.meta.env.VITE_SUPABASE_ANON_KEY,
+        { auth: { persistSession: false, autoRefreshToken: false } }
+      )
+
+      const { data: authData, error: authError } = await tempClient.auth.signUp({
+        email: form.email.trim(),
+        password: form.password,
       })
 
       if (authError) throw authError
-      if (!userId) throw new Error('Failed to create account (no user ID returned)')
+
+      // Supabase returns an empty identities array when the email already exists
+      if (!authData.user || authData.user.identities?.length === 0) {
+        throw new Error('A user with this email already exists')
+      }
+
+      const userId = authData.user.id
+
+      // Confirm their email immediately via a secure Postgres function
+      // (signUp alone leaves the account unconfirmed which blocks login)
+      const { error: confirmError } = await supabase.rpc('admin_confirm_user', {
+        target_user_id: userId,
+      })
+      if (confirmError) throw confirmError
 
       const { error: profileError } = await supabase.from('users').insert({
         id: userId,
