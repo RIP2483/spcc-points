@@ -77,7 +77,10 @@ export default function CreateUserModal({ onClose, onSuccess }) {
       onSuccess?.()
       onClose()
     } catch (err) {
-      toast.error(err.message || 'Failed to create account')
+      const msg = err?.message && err.message !== '{}'
+        ? err.message
+        : 'Signup rate limit reached or email service error. Disable "Confirm email" in Supabase Auth or wait a few minutes.'
+      toast.error(msg)
     } finally {
       setLoading(false)
     }
