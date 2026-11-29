@@ -99,7 +99,8 @@ export default function AdminPage() {
 
   async function handleDeleteUser(userId, userName) {
     if (!window.confirm(`Delete ${userName}'s account? This cannot be undone.`)) return
-    const { error } = await supabase.from('users').delete().eq('id', userId)
+    // Delete from auth.users (cascades to public.users and point_transactions)
+    const { error } = await supabase.rpc('admin_delete_user', { target_user_id: userId })
     if (error) toast.error(error.message)
     else { toast.success(`${userName} removed`); fetchAll() }
   }
