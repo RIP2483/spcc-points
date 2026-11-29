@@ -60,7 +60,7 @@ export default function HeadHistoryPage() {
           <ClipboardList size={22} /> My Submissions
         </h1>
         <p className="text-green-600 text-sm mt-0.5">
-          All point requests you've submitted for your department members
+          All point requests you've submitted
         </p>
       </div>
 

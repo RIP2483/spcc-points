@@ -4,7 +4,7 @@
  *
  * Rules:
  * - secretary: can target anyone (including themselves)
- * - exco: can target other exco + heads + secretary; CANNOT target committee or themselves
+ * - exco: can target committee members + heads; CANNOT target other exco, secretary, or themselves
  * - head: can target committee in own dept + other heads + exco; CANNOT target secretary or themselves
  * - committee: cannot target anyone
  */
@@ -18,7 +18,7 @@ export function canAwardTo(actor, target) {
 
   if (aRole === 'exco') {
     if (tId === aId) return false
-    return tRole === 'exco' || tRole === 'head' || tRole === 'secretary'
+    return tRole === 'committee' || tRole === 'head'
   }
 
   if (aRole === 'head') {

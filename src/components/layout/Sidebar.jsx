@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { to: '/leaderboard', label: 'Leaderboard',    icon: Trophy,          roles: ['committee', 'head', 'exco', 'secretary'] },
   { to: '/history',     label: 'My History',     icon: Clock,           roles: ['committee', 'head', 'exco', 'secretary'] },
   { to: '/department',  label: 'Department',     icon: Building2,       roles: ['head'] },
-  { to: '/submissions', label: 'My Submissions', icon: ClipboardList,   roles: ['head'] },
+  { to: '/submissions', label: 'My Submissions', icon: ClipboardList,   roles: ['head', 'exco'] },
   { to: '/members',     label: 'Members',        icon: Users,           roles: ['exco', 'secretary'] },
   { to: '/admin',       label: 'Admin Panel',    icon: ShieldCheck,     roles: ['secretary'] },
 ]

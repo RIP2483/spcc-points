@@ -47,7 +47,7 @@ export default function App() {
             <Route
               path="/submissions"
               element={
-                <ProtectedRoute roles={['head']}>
+                <ProtectedRoute roles={['head', 'exco']}>
                   <HeadHistoryPage />
                 </ProtectedRoute>
               }
